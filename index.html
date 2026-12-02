@@ -21,15 +21,18 @@
   <a class="skip" href="#main">Skip to generator</a>
   <header class="topbar">
     <div class="shell header-layout">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">▦</span> Item Generator</a>
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Item Generator</a>
       <button id="theme" class="quiet" type="button" aria-pressed="false">Light theme</button>
     </div>
   </header>
   <main id="main" class="shell">
     <div class="intro">
-      <p class="edition">MINECRAFT JAVA EDITION</p>
-      <h1>Random Minecraft<br class="headline-break"> item generator</h1>
-      <p>Draw an item or block from your version of Minecraft. Turn on the timer to see how quickly you can find it.</p>
+      <div class="scenery" aria-hidden="true"><span class="sun"></span><span class="cloud cloud-a"></span><span class="cloud cloud-b"></span></div>
+      <div class="intro-copy">
+        <p class="edition">MINECRAFT JAVA EDITION</p>
+        <h1>Random Minecraft<br> item generator</h1>
+        <p>Draw an item or block from your version of Minecraft. Turn on the timer to see how quickly you can find it.</p>
+      </div>
     </div>
     <div class="workspace">
       <section class="panel result" aria-labelledby="result-heading">
@@ -37,8 +40,12 @@
           <h2 id="result-heading">Your draw</h2>
           <span id="result-version" class="tag" hidden></span>
         </div>
-        <div class="stage">
-          <div class="preview" aria-hidden="true"><span id="item-sprite" class="sprite hero-sprite">?</span></div>
+        <div class="stage" id="stage">
+          <div class="reel-window" id="reel-window" aria-hidden="true" hidden>
+            <div class="reel-guide"></div>
+            <div id="reel" class="reel"></div>
+          </div>
+          <div class="preview" aria-hidden="true"><span id="item-sprite" class="sprite hero-sprite">?</span><span class="spark spark-a"></span><span class="spark spark-b"></span><span class="spark spark-c"></span></div>
           <div class="item-info">
             <h3 id="item-name">Loading catalog…</h3>
             <p id="item-id" class="item-id"></p>
@@ -47,7 +54,7 @@
         </div>
         <p id="feedback" class="feedback" hidden></p>
         <div class="actions">
-          <button type="button" id="draw" class="primary" disabled><span aria-hidden="true">⟳</span> Draw an item</button>
+          <button type="button" id="draw" class="primary" disabled><span aria-hidden="true">⟳</span> <span id="draw-label">Draw an item</span></button>
           <button type="button" id="copy" class="quiet" disabled>Copy item ID</button>
         </div>
         <div id="clock-panel" class="clock-panel" hidden>
