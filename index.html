@@ -1,47 +1,97 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/x-icon" href="https://temmiiee.github.io/Minecraft-Item-Generator/favicon.ico"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Random Minecraft Item Generator</title>
-    <meta name="author" content="Temmiie" />
-    <meta name="title" content="Random Minecraft Item Generator" />
-    <meta name="description" content="Easily generate random Minecraft items with our online tool.">
-    <meta name="robots" content="index, follow">
-    <meta name="google-site-verification" content="xWZ3srF_x6WJStH_mNOiAKNShKbhl7I6R73bECe6KN0" />
-
-    <!-- Content Security Policy -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self';
-        script-src 'report-sample' 'self';
-        style-src 'report-sample' 'self' 'unsafe-inline';
-        object-src 'none';
-        base-uri 'self';
-        connect-src 'self';
-        font-src 'self';
-        frame-src 'self';
-        img-src 'self' data:;
-        manifest-src 'self';
-        media-src 'self';
-        worker-src 'none';">
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://temmiiee.github.io/Minecraft-Item-Generator/" />
-    <meta property="og:title" content="Random Minecraft Item Generator" />
-    <meta property="og:description" content="Easily generate random Minecraft items with our online tool." />
-    <meta property="og:image" content="https://temmiiee.github.io/Minecraft-Item-Generator/img/preview.webp" />
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://temmiiee.github.io/Minecraft-Item-Generator/" />
-    <meta property="twitter:title" content="Random Minecraft Item Generator" />
-    <meta property="twitter:description" content="Easily generate random Minecraft items with our online tool." />
-    <meta property="twitter:image" content="https://temmiiee.github.io/Minecraft-Item-Generator/img/preview.webp" />
-    <script type="module" crossorigin src="/Minecraft-Item-Generator/assets/index-ySxg-tcl.js"></script>
-    <link rel="stylesheet" crossorigin href="/Minecraft-Item-Generator/assets/index-B5KasBjV.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Draw random Minecraft Java Edition items and blocks by version. Filter for Survival and time yourself finding each item.">
+  <meta name="google-site-verification" content="xWZ3srF_x6WJStH_mNOiAKNShKbhl7I6R73bECe6KN0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Random Minecraft Item Generator">
+  <meta property="og:description" content="Draw a Minecraft Java item, then see how fast you can find it.">
+  <meta property="og:image" content="https://temmiiee.github.io/Minecraft-Item-Generator/img/preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://temmiiee.github.io/Minecraft-Item-Generator/">
+  <link rel="icon" href="./favicon.ico">
+  <link rel="stylesheet" href="./src/site.css">
+  <title>Random Minecraft Item Generator</title>
+  <script type="module" src="./src/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to generator</a>
+  <header class="topbar">
+    <div class="shell header-layout">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">▦</span> Item Generator</a>
+      <button id="theme" class="quiet" type="button" aria-pressed="false">Light theme</button>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <div class="intro">
+      <p class="edition">MINECRAFT JAVA EDITION</p>
+      <h1>Random Minecraft<br class="headline-break"> item generator</h1>
+      <p>Draw an item or block from your version of Minecraft. Turn on the timer to see how quickly you can find it.</p>
+    </div>
+    <div class="workspace">
+      <section class="panel result" aria-labelledby="result-heading">
+        <div class="panel-top">
+          <h2 id="result-heading">Your draw</h2>
+          <span id="result-version" class="tag" hidden></span>
+        </div>
+        <div class="stage">
+          <div class="preview" aria-hidden="true"><span id="item-sprite" class="sprite hero-sprite">?</span></div>
+          <div class="item-info">
+            <h3 id="item-name">Loading catalog…</h3>
+            <p id="item-id" class="item-id"></p>
+            <p id="item-meta" class="item-meta" hidden></p>
+          </div>
+        </div>
+        <p id="feedback" class="feedback" hidden></p>
+        <div class="actions">
+          <button type="button" id="draw" class="primary" disabled><span aria-hidden="true">⟳</span> Draw an item</button>
+          <button type="button" id="copy" class="quiet" disabled>Copy item ID</button>
+        </div>
+        <div id="clock-panel" class="clock-panel" hidden>
+          <div><p id="clock-label">Challenge timer</p><p id="clock" aria-labelledby="clock-label">00:00</p></div>
+          <button type="button" id="found" class="quiet" disabled>Mark as found</button>
+        </div>
+      </section>
+      <section class="panel settings" aria-labelledby="settings-heading">
+        <h2 id="settings-heading">Draw settings</h2>
+        <label for="version">Minecraft version</label>
+        <select id="version" disabled></select>
+        <label for="category">Type</label>
+        <select id="category" disabled>
+          <option value="all">Items and blocks</option>
+          <option value="item">Items only</option>
+          <option value="block">Blocks only</option>
+        </select>
+        <label for="availability">Availability</label>
+        <select id="availability" disabled>
+          <option value="all">Any availability</option>
+          <option value="survival">Obtainable in Survival</option>
+          <option value="restricted">Unavailable in Survival</option>
+        </select>
+        <div class="challenge">
+          <label for="timer"><span>Challenge timer</span><input id="timer" type="checkbox" disabled></label>
+          <p>Starts on your next draw.</p>
+        </div>
+        <p id="pool" class="pool"></p>
+      </section>
+    </div>
+    <section class="panel history" aria-labelledby="history-heading">
+      <div class="panel-top">
+        <h2 id="history-heading">Recent draws</h2>
+        <button type="button" id="clear" class="quiet" disabled>Clear history</button>
+      </div>
+      <p id="empty-history">Your draws will appear here.</p>
+      <ol id="history" hidden></ol>
+    </section>
+    <p id="announcement" class="visually-hidden" role="status" aria-atomic="true"></p>
+    <noscript><p>Enable JavaScript to draw items from the catalog.</p></noscript>
+  </main>
+  <footer class="shell footer">
+    <p>Unofficial Minecraft fan tool. Game assets © Mojang Studios.</p>
+    <a href="https://github.com/Temmiiee/Minecraft-Item-Generator">View on GitHub ↗</a>
+  </footer>
+</body>
 </html>
