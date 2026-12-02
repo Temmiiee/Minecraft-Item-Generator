@@ -4,7 +4,7 @@ const byId = id => document.getElementById(id);
 const ui = Object.fromEntries([
   'theme', 'version', 'category', 'availability', 'timer', 'pool', 'result-version',
   'item-sprite', 'item-name', 'item-id', 'item-meta', 'clock-panel', 'clock', 'found',
-  'draw', 'copy', 'feedback', 'clear', 'history', 'empty-history', 'announcement',
+  'draw', 'draw-label', 'stage', 'reel-window', 'reel', 'copy', 'feedback', 'clear', 'history', 'empty-history', 'announcement',
 ].map(id => [id, byId(id)]));
 const formats = new Intl.NumberFormat('en');
 let catalog;
@@ -14,6 +14,8 @@ let entries = [];
 let interval;
 let startedAt;
 let copyAttempt = 0;
+let spin;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const iconSheet = new URL('../assets/items.webp', import.meta.url);
 
 function applyTheme(light) {
@@ -79,9 +81,8 @@ function stopTimer() {
   ui.found.disabled = true;
 }
 
-function draw() {
-  const item = drawFrom(pool, result?.item[0]);
-  if (!item) return;
+function reveal(item, animate = false) {
+  ui.stage.classList.toggle('revealed', animate);
   const [id, name, flags, icon] = item;
   const version = catalog.versions[Number(ui.version.value)];
   stopTimer();
@@ -115,6 +116,72 @@ function draw() {
   announce(`Drawn: ${name}. ${availability}.${ui.timer.checked ? ' Timer started.' : ''}`);
 }
 
+function clearSpin() {
+  const active = spin;
+  spin = undefined;
+  active?.animation.cancel();
+  ui.stage.classList.remove('rolling');
+  ui['reel-window'].hidden = true;
+  ui.reel.replaceChildren();
+  ui.draw.removeAttribute('aria-disabled');
+  ui['draw-label'].textContent = 'Draw an item';
+  ui.copy.disabled = !result;
+}
+
+function startDraw() {
+  if (spin) return;
+  const item = drawFrom(pool, result?.item[0]);
+  if (!item) return;
+  if (reducedMotion.matches || typeof ui.reel.animate !== 'function') {
+    reveal(item);
+    return;
+  }
+
+  ui.stage.classList.remove('revealed');
+  stopTimer();
+  ui['clock-panel'].hidden = true;
+  copyAttempt++;
+  feedback('');
+  ui.copy.disabled = true;
+  ui.draw.setAttribute('aria-disabled', 'true');
+  ui['draw-label'].textContent = 'Drawing…';
+  announce('Drawing an item.');
+
+  const candidates = Array.from({ length: 10 }, () => drawFrom(pool));
+  candidates.push(item, drawFrom(pool));
+  for (const candidate of candidates) {
+    const row = document.createElement('div');
+    row.className = 'reel-row';
+    const icon = document.createElement('span');
+    icon.className = 'sprite reel-sprite';
+    sprite(icon, candidate[3], 2);
+    const name = document.createElement('span');
+    name.textContent = candidate[1];
+    row.append(icon, name);
+    ui.reel.append(row);
+  }
+
+  ui['reel-window'].hidden = false;
+  ui.stage.classList.add('rolling');
+  const step = ui.reel.firstElementChild.getBoundingClientRect().height;
+  const center = (ui['reel-window'].clientHeight - step) / 2;
+  const animation = ui.reel.animate([
+    { transform: `translateY(${center}px)` },
+    { transform: `translateY(${center - step * (candidates.length - 2)}px)` },
+  ], { duration: 1220, easing: 'cubic-bezier(.15,.64,.24,1)', fill: 'forwards' });
+
+  spin = { animation };
+  animation.finished.then(() => {
+    if (spin?.animation !== animation) return;
+    clearSpin();
+    reveal(item, !reducedMotion.matches);
+  }, () => {});
+}
+
+reducedMotion.addEventListener('change', event => {
+  if (event.matches) spin?.animation.finish();
+});
+
 function updatePool() {
   pool = catalog.items.filter(item => matches(item, Number(ui.version.value), ui.category.value, ui.availability.value));
   const count = pool.length;
@@ -124,6 +191,7 @@ function updatePool() {
 }
 
 function changeFilters() {
+  if (spin) clearSpin();
   const count = updatePool();
   announce(count ? ui.pool.textContent : 'No matches. Change a draw setting to continue.');
 }
@@ -144,13 +212,14 @@ async function loadCatalog() {
     });
     for (const element of [ui.version, ui.category, ui.availability, ui.timer]) element.disabled = false;
     updatePool();
-    draw();
+    reveal(drawFrom(pool));
   } catch (error) {
     console.error('Unable to load Minecraft catalog', error);
     catalog = undefined;
     ui['item-name'].textContent = 'Catalog unavailable';
     feedback('Check your connection, then try to load the catalog again.');
-    ui.draw.lastChild.textContent = ' Retry loading';
+    announce('Catalog unavailable. Try loading it again.');
+    ui['draw-label'].textContent = 'Retry loading';
     ui.draw.disabled = false;
   }
 }
@@ -165,9 +234,9 @@ ui.timer.addEventListener('change', () => {
   ui['clock-panel'].hidden = true;
 });
 ui.draw.addEventListener('click', () => {
-  if (catalog) draw();
+  if (catalog) startDraw();
   else {
-    ui.draw.lastChild.textContent = ' Draw an item';
+    ui['draw-label'].textContent = 'Draw an item';
     loadCatalog();
   }
 });
